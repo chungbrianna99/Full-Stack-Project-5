@@ -34,6 +34,10 @@ function App() {
   const [error, setError] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [userCountMinBound, setUserCountMinBound] = useState('')
+  const [userCountMaxBound, setUserCountMaxBound] = useState('')
+  const [minStarRating, setMinStarRating] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -97,7 +101,35 @@ function App() {
     const matchesCategory =
       categoryFilter === 'all' || cats.includes(categoryFilter)
 
-    return matchesSearch && matchesCategory
+    const matchesStatus =
+      statusFilter === 'all' || attrs.status === statusFilter
+
+    const uc = attrs.userCount
+    const minParsed = userCountMinBound.trim()
+    const maxParsed = userCountMaxBound.trim()
+    const minN = minParsed === '' ? null : Number.parseInt(minParsed, 10)
+    const maxN = maxParsed === '' ? null : Number.parseInt(maxParsed, 10)
+    let matchesUserBounds = true
+    if (typeof uc === 'number' && !Number.isNaN(uc)) {
+      if (minN != null && !Number.isNaN(minN) && uc < minN) matchesUserBounds = false
+      if (maxN != null && !Number.isNaN(maxN) && uc > maxN) matchesUserBounds = false
+    } else if (minParsed !== '' || maxParsed !== '') {
+      matchesUserBounds = false
+    }
+
+    const stars =
+      attrs.averageRating != null ? Number(attrs.averageRating) / 20 : null
+    const matchesStarFloor =
+      minStarRating <= 0 ||
+      (stars != null && !Number.isNaN(stars) && stars >= minStarRating)
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesStatus &&
+      matchesUserBounds &&
+      matchesStarFloor
+    )
   })
 
   const userCounts = filteredAnime
@@ -164,33 +196,115 @@ function App() {
         </article>
       </section>
 
-      <section className="dashboard__controls" aria-label="Filter anime">
-        <label className="dashboard__field dashboard__field--grow">
-          <span className="dashboard__label">Search by title</span>
-          <input
-            type="search"
-            className="dashboard__input"
-            placeholder="Type to filter the list…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-        <label className="dashboard__field">
-          <span className="dashboard__label">Category</span>
-          <select
-            className="dashboard__select"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categoryOptions.map((title) => (
-              <option key={title} value={title}>
-                {title}
-              </option>
+      <section className="dashboard__filters" aria-label="Filter anime">
+        <p className="dashboard__filters-intro">
+          All filters apply together. Leave bounds empty for no limit.
+        </p>
+        <div className="dashboard__controls-row">
+          <label className="dashboard__field dashboard__field--grow">
+            <span className="dashboard__label">Search by title (text)</span>
+            <input
+              type="search"
+              className="dashboard__input"
+              placeholder="Type to filter the list…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          <label className="dashboard__field">
+            <span className="dashboard__label">Category (dropdown)</span>
+            <select
+              className="dashboard__select"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+            >
+              <option value="all">All categories</option>
+              {categoryOptions.map((title) => (
+                <option key={title} value={title}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <fieldset className="dashboard__fieldset">
+          <legend className="dashboard__label">Release status (radio)</legend>
+          <div className="dashboard__radios">
+            {[
+              ['all', 'All'],
+              ['finished', 'Finished'],
+              ['current', 'Current'],
+              ['upcoming', 'Upcoming'],
+              ['unreleased', 'Unreleased'],
+            ].map(([value, label]) => (
+              <label key={value} className="dashboard__radio-label">
+                <input
+                  type="radio"
+                  className="dashboard__radio"
+                  name="status-filter"
+                  value={value}
+                  checked={statusFilter === value}
+                  onChange={() => setStatusFilter(value)}
+                />
+                {label}
+              </label>
             ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
+
+        <div className="dashboard__controls-row dashboard__controls-row--split">
+          <div className="dashboard__bounds">
+            <span className="dashboard__label">User count bounds (numbers)</span>
+            <div className="dashboard__bounds-inputs">
+              <label className="dashboard__bound">
+                <span className="dashboard__bound-hint">Min</span>
+                <input
+                  type="number"
+                  className="dashboard__input dashboard__input--number"
+                  inputMode="numeric"
+                  min={0}
+                  placeholder="Any"
+                  value={userCountMinBound}
+                  onChange={(e) => setUserCountMinBound(e.target.value)}
+                />
+              </label>
+              <label className="dashboard__bound">
+                <span className="dashboard__bound-hint">Max</span>
+                <input
+                  type="number"
+                  className="dashboard__input dashboard__input--number"
+                  inputMode="numeric"
+                  min={0}
+                  placeholder="Any"
+                  value={userCountMaxBound}
+                  onChange={(e) => setUserCountMaxBound(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+          <div className="dashboard__slider-field">
+            <label className="dashboard__label" htmlFor="min-stars">
+              Minimum star rating (slider):{' '}
+              <strong>{minStarRating.toFixed(1)}</strong> / 5
+            </label>
+            <input
+              id="min-stars"
+              type="range"
+              className="dashboard__range"
+              min={0}
+              max={5}
+              step={0.5}
+              value={minStarRating}
+              onChange={(e) => setMinStarRating(Number(e.target.value))}
+            />
+            <div className="dashboard__range-ticks" aria-hidden="true">
+              <span>0</span>
+              <span>5</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {loading && <p className="dashboard__status">Loading…</p>}
@@ -268,7 +382,10 @@ function App() {
       </ul>
 
       {!loading && !error && filteredAnime.length === 0 && (
-        <p className="dashboard__empty">No titles match your search or category.</p>
+        <p className="dashboard__empty">
+          No titles match your current filters. Try widening bounds or clearing some
+          filters.
+        </p>
       )}
     </div>
   )

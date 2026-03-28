@@ -78,14 +78,28 @@
   color: var(--text);
 }
 
-.dashboard__controls {
+.dashboard__filters {
+  margin: 24px 0 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard__filters-intro {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.dashboard__controls-row {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 24px;
   align-items: flex-end;
-  margin: 24px 0 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.dashboard__controls-row--split {
+  align-items: flex-start;
 }
 
 .dashboard__field {
@@ -106,6 +120,86 @@
   color: var(--text-h);
 }
 
+.dashboard__fieldset {
+  margin: 0 0 18px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.dashboard__fieldset .dashboard__label {
+  padding: 0 4px;
+}
+
+.dashboard__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 8px;
+}
+
+.dashboard__radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.dashboard__radio {
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+.dashboard__bounds {
+  flex: 1 1 220px;
+  min-width: min(100%, 280px);
+}
+
+.dashboard__bounds-inputs {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.dashboard__bound {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 100px;
+}
+
+.dashboard__bound-hint {
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.dashboard__slider-field {
+  flex: 1 1 240px;
+  min-width: min(100%, 260px);
+  padding-top: 2px;
+}
+
+.dashboard__range {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  height: 8px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.dashboard__range-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
 .dashboard__input,
 .dashboard__select {
   font: inherit;
@@ -118,8 +212,14 @@
   box-sizing: border-box;
 }
 
+.dashboard__input--number {
+  padding: 8px 10px;
+}
+
 .dashboard__input:focus-visible,
-.dashboard__select:focus-visible {
+.dashboard__select:focus-visible,
+.dashboard__radio:focus-visible,
+.dashboard__range:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
