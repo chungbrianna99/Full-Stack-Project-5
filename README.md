@@ -45,6 +45,11 @@ This is the requested screenshot of my anime dashboard:
 
 ![Part 1 Screenshot](Simple_Screenshot.png)
 
+This is a video walkthrough of my anime dashboard before I added the optional features, background and theme to match the Anime Dashboard:
+
+![Part 1 Gif](Project5_Part1.gif)
+
+
 <!-- Replace this with whatever GIF tool you used! -->
 GIF created with ...  
 <!-- Recommended tools:
