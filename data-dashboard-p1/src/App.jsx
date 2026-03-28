@@ -125,12 +125,6 @@ function App() {
       <header className="dashboard__header">
         <p className="dashboard__byline">{DASHBOARD_AUTHOR}</p>
         <h1>Kitsu anime dashboard</h1>
-        <p className="dashboard__subtitle">
-          Data from{' '}
-          <a href={API_BASE} target="_blank" rel="noreferrer">
-            {API_BASE}
-          </a>
-        </p>
       </header>
 
       <section className="stats" aria-label="Summary statistics">
