@@ -41,9 +41,9 @@ The following **additional** features are implemented:
 
 ## Video Walkthrough
 
-Here's a walkthrough of implemented user stories:
+This is the requested screenshot of my anime dashboard:
 
-<img src='http://i.imgur.com/link/to/your/gif/file.gif' title='Video Walkthrough' width='' alt='Video Walkthrough' />
+![Part 1 Screenshot](Simple_Screenshot.png)
 
 <!-- Replace this with whatever GIF tool you used! -->
 GIF created with ...  
