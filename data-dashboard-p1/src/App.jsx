@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
 const API_BASE = 'https://kitsu.io/api/edge'
+const DASHBOARD_AUTHOR = 'Brianna Chung Z23744895'
 
 function categoryTitlesForAnime(anime, categoriesById) {
   const refs = anime.relationships?.categories?.data
@@ -122,6 +123,7 @@ function App() {
   return (
     <div className="dashboard">
       <header className="dashboard__header">
+        <p className="dashboard__byline">{DASHBOARD_AUTHOR}</p>
         <h1>Kitsu anime dashboard</h1>
         <p className="dashboard__subtitle">
           Data from{' '}
