@@ -16,7 +16,10 @@ The following **required** functionality is completed:
 - [X] **`useEffect` React hook and `async`/`await` are used**
 - [X] **The app dashboard includes at least three summary statistics about the data** 
   - The app dashboard includes at least three summary statistics about the data, such as:
-    - *Dataset Size*
+    - ***Dataset Size***
+    - ***Mean User Count***
+    - ***Median Star Rating***
+    - ***User Count Range***
 - [X] **A search bar allows the user to search for an item in the fetched data**
   - The search bar **correctly** filters items in the list, only displaying items matching the search query
   - The list of results dynamically updates as the user types into the search bar
