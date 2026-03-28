@@ -1,8 +1,8 @@
-# Web Development Project 5 - *Kitsu Anime Dashboard*
+# Web Development Project 5 - *AnimeDash*
 
 Submitted by: **Brianna Chung Z23744895**
 
-This web app: **insert description**
+This web app: **AnimeDash is a React dashboard that pulls live anime data from the Kitsu JSON:API (https://kitsu.io/api/edge). It shows summary stats (how many titles match your filters, median star score, average community size), then lets you combine search, category, release status, user-count bounds, and a minimum rating slider. Results appear in a sortable-style table with posters, scores, episodes, format, status, and user counts—styled as a glassmorphism “night city” UI with a sidebar for navigation.**
 
 Time spent: **2** hours spent in total
 
@@ -30,10 +30,10 @@ The following **required** functionality is completed:
 
 The following **optional** features are implemented:
 
-- [ ] Multiple filters can be applied simultaneously
-- [ ] Filters use different input types
+- [X] Multiple filters can be applied simultaneously
+- [X] Filters use different input types
   - e.g., as a text input, a dropdown or radio selection, and/or a slider
-- [ ] The user can enter specific bounds for filter values
+- [X] The user can enter specific bounds for filter values
 
 The following **additional** features are implemented:
 
@@ -49,17 +49,23 @@ This is a video walkthrough of my anime dashboard before I added the optional fe
 
 ![Part 1 Gif](Project5_Part1.gif)
 
+This is the video walkthrough of my anime dashboard after I added the optional stretch features, background and theme to match:
 
-<!-- Replace this with whatever GIF tool you used! -->
+![Part 2 Gif](Project5_Part2.gif)
+
 GIF created with ...  
-<!-- Recommended tools:
+
 [Kap](https://getkap.co/) for macOS
-[ScreenToGif](https://www.screentogif.com/) for Windows
-[peek](https://github.com/phw/peek) for Linux. -->
+
 
 ## Notes
 
-Describe any challenges encountered while building the app.
+Describe any challenges encountered while building the app:
+
+- Getting the buttons to work
+  - I had to add an OnClick function to my App.jsx to finally get the buttons to work properly
+- I had difficulty getting a theme and background that would suit the API theme/topic that I chose.
+  - I had to consult with Cursor to help me build a more suitable and visually appealing theme and background that my users and myself would like.
 
 ## License
 
