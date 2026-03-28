@@ -10,7 +10,7 @@
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--text);
-  text-transform: lowercase;
+  text-transform: none;
 }
 
 .dashboard__header h1 {
