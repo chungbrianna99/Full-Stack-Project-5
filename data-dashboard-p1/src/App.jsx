@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 const API_BASE = 'https://kitsu.io/api/edge'
@@ -27,7 +27,41 @@ function median(values) {
     : (sorted[mid - 1] + sorted[mid]) / 2
 }
 
+function IconDashboard() {
+  return (
+    <svg className="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z"
+      />
+    </svg>
+  )
+}
+
+function IconSearch() {
+  return (
+    <svg className="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+      />
+    </svg>
+  )
+}
+
+function IconInfo() {
+  return (
+    <svg className="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+      />
+    </svg>
+  )
+}
+
 function App() {
+  const searchRef = useRef(null)
   const [animeList, setAnimeList] = useState([])
   const [categoriesById, setCategoriesById] = useState({})
   const [loading, setLoading] = useState(true)
@@ -152,241 +186,295 @@ function App() {
     userCountMax: userCounts.length ? Math.max(...userCounts) : null,
   }
 
+  function resetFilters() {
+    setSearchQuery('')
+    setCategoryFilter('all')
+    setStatusFilter('all')
+    setUserCountMinBound('')
+    setUserCountMaxBound('')
+    setMinStarRating(0)
+  }
+
+  function scrollToTable() {
+    document.getElementById('anime-table')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  function focusSearch() {
+    searchRef.current?.focus()
+    document.getElementById('filter-panel')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
-    <div className="dashboard">
-      <header className="dashboard__header">
-        <p className="dashboard__byline">{DASHBOARD_AUTHOR}</p>
-        <h1>Kitsu anime dashboard</h1>
-      </header>
-
-      <section className="stats" aria-label="Summary statistics">
-        <article className="stats__card">
-          <h2 className="stats__label">Dataset size</h2>
-          <p className="stats__value">
-            {stats.visibleCount} visible
-            <span className="stats__sub"> of {stats.loadedTotal} loaded</span>
-          </p>
-        </article>
-        <article className="stats__card">
-          <h2 className="stats__label">Mean user count</h2>
-          <p className="stats__value">
-            {stats.meanUserCount != null
-              ? Math.round(stats.meanUserCount).toLocaleString()
-              : '—'}
-          </p>
-          <p className="stats__hint">Among titles currently shown</p>
-        </article>
-        <article className="stats__card">
-          <h2 className="stats__label">Median star rating</h2>
-          <p className="stats__value">
-            {stats.medianStars != null
-              ? `${stats.medianStars.toFixed(2)} / 5`
-              : '—'}
-          </p>
-          <p className="stats__hint">Central score for visible titles</p>
-        </article>
-        <article className="stats__card">
-          <h2 className="stats__label">User count range</h2>
-          <p className="stats__value stats__value--range">
-            {stats.userCountMin != null && stats.userCountMax != null
-              ? `${stats.userCountMin.toLocaleString()} – ${stats.userCountMax.toLocaleString()}`
-              : '—'}
-          </p>
-          <p className="stats__hint">Min to max among visible titles</p>
-        </article>
-      </section>
-
-      <section className="dashboard__filters" aria-label="Filter anime">
-        <p className="dashboard__filters-intro">
-          All filters apply together. Leave bounds empty for no limit.
-        </p>
-        <div className="dashboard__controls-row">
-          <label className="dashboard__field dashboard__field--grow">
-            <span className="dashboard__label">Search by title (text)</span>
-            <input
-              type="search"
-              className="dashboard__input"
-              placeholder="Type to filter the list…"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              autoComplete="off"
-            />
-          </label>
-          <label className="dashboard__field">
-            <span className="dashboard__label">Category (dropdown)</span>
-            <select
-              className="dashboard__select"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              <option value="all">All categories</option>
-              {categoryOptions.map((title) => (
-                <option key={title} value={title}>
-                  {title}
-                </option>
-              ))}
-            </select>
-          </label>
+    <div className="shell">
+      <aside className="shell__sidebar" aria-label="Primary">
+        <div className="sidebar__brand">
+          <span className="sidebar__logo" aria-hidden="true">
+            映
+          </span>
+          <div>
+            <span className="sidebar__name">AnimeDash</span>
+            <span className="sidebar__tag">Kitsu · edge API</span>
+          </div>
         </div>
 
-        <fieldset className="dashboard__fieldset">
-          <legend className="dashboard__label">Release status (radio)</legend>
-          <div className="dashboard__radios">
-            {[
-              ['all', 'All'],
-              ['finished', 'Finished'],
-              ['current', 'Current'],
-              ['upcoming', 'Upcoming'],
-              ['unreleased', 'Unreleased'],
-            ].map(([value, label]) => (
-              <label key={value} className="dashboard__radio-label">
-                <input
-                  type="radio"
-                  className="dashboard__radio"
-                  name="status-filter"
-                  value={value}
-                  checked={statusFilter === value}
-                  onChange={() => setStatusFilter(value)}
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <nav className="sidebar__nav">
+          <a className="sidebar__link sidebar__link--active" href="#main-panel">
+            <IconDashboard />
+            Dashboard
+          </a>
+          <button type="button" className="sidebar__link" onClick={focusSearch}>
+            <IconSearch />
+            Search
+          </button>
+          <a className="sidebar__link" href="#about-panel">
+            <IconInfo />
+            About
+          </a>
+        </nav>
 
-        <div className="dashboard__controls-row dashboard__controls-row--split">
-          <div className="dashboard__bounds">
-            <span className="dashboard__label">User count bounds (numbers)</span>
-            <div className="dashboard__bounds-inputs">
-              <label className="dashboard__bound">
-                <span className="dashboard__bound-hint">Min</span>
+        <div className="sidebar__foot" id="about-panel">
+          <p className="sidebar__author">{DASHBOARD_AUTHOR}</p>
+        </div>
+      </aside>
+
+      <div className="shell__main" id="main-panel">
+        <header className="main__header">
+          <h1 className="main__title">Anime catalog</h1>
+          <p className="main__subtitle">
+            Glass panels over a Tokyo-night backdrop — filter and browse your lineup.
+          </p>
+        </header>
+
+        <section className="hero-stats" aria-label="Summary statistics">
+          <article className="hero-stats__card">
+            <p className="hero-stats__label">In view</p>
+            <p className="hero-stats__value">{stats.visibleCount}</p>
+            <p className="hero-stats__sub">of {stats.loadedTotal} loaded from API</p>
+          </article>
+          <article className="hero-stats__card">
+            <p className="hero-stats__label">Median score</p>
+            <p className="hero-stats__value hero-stats__value--mono">
+              {stats.medianStars != null ? stats.medianStars.toFixed(2) : '—'}
+            </p>
+            <p className="hero-stats__sub">Stars out of 5 (filtered set)</p>
+          </article>
+          <article className="hero-stats__card hero-stats__card--accent">
+            <p className="hero-stats__label">Avg. list activity</p>
+            <p className="hero-stats__value">
+              {stats.meanUserCount != null
+                ? Math.round(stats.meanUserCount).toLocaleString()
+                : '—'}
+            </p>
+            <p className="hero-stats__sub">Mean Kitsu user count</p>
+          </article>
+        </section>
+
+        <section className="glass glass--filters" id="filter-panel">
+          <div className="filter-toolbar">
+            <label className="filter-toolbar__search">
+              <span className="visually-hidden">Search titles</span>
+              <input
+                ref={searchRef}
+                type="search"
+                className="filter-toolbar__input"
+                placeholder="Search anime title…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <label className="filter-toolbar__select-wrap">
+              <span className="filter-toolbar__mini-label">Category</span>
+              <select
+                className="filter-toolbar__select"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                <option value="all">All</option>
+                {categoryOptions.map((title) => (
+                  <option key={title} value={title}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="filter-toolbar__slider-wrap">
+              <label className="filter-toolbar__mini-label" htmlFor="min-stars">
+                Min rating: <strong>{minStarRating.toFixed(1)}</strong>
+              </label>
+              <input
+                id="min-stars"
+                type="range"
+                className="filter-toolbar__range"
+                min={0}
+                max={5}
+                step={0.5}
+                value={minStarRating}
+                onChange={(e) => setMinStarRating(Number(e.target.value))}
+              />
+            </div>
+            <div className="filter-toolbar__actions">
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={scrollToTable}
+              >
+                View results
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={resetFilters}>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="filter-advanced">
+            <fieldset className="filter-advanced__fieldset">
+              <legend className="filter-advanced__legend">Status</legend>
+              <div className="filter-advanced__radios">
+                {[
+                  ['all', 'All'],
+                  ['finished', 'Finished'],
+                  ['current', 'Current'],
+                  ['upcoming', 'Upcoming'],
+                  ['unreleased', 'Unreleased'],
+                ].map(([value, label]) => (
+                  <label key={value} className="filter-advanced__radio">
+                    <input
+                      type="radio"
+                      name="status-filter"
+                      value={value}
+                      checked={statusFilter === value}
+                      onChange={() => setStatusFilter(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="filter-advanced__bounds">
+              <span className="filter-advanced__legend">User count</span>
+              <div className="filter-advanced__bound-inputs">
                 <input
                   type="number"
-                  className="dashboard__input dashboard__input--number"
-                  inputMode="numeric"
+                  className="filter-toolbar__input filter-toolbar__input--sm"
+                  placeholder="Min"
                   min={0}
-                  placeholder="Any"
                   value={userCountMinBound}
                   onChange={(e) => setUserCountMinBound(e.target.value)}
                 />
-              </label>
-              <label className="dashboard__bound">
-                <span className="dashboard__bound-hint">Max</span>
+                <span className="filter-advanced__dash">—</span>
                 <input
                   type="number"
-                  className="dashboard__input dashboard__input--number"
-                  inputMode="numeric"
+                  className="filter-toolbar__input filter-toolbar__input--sm"
+                  placeholder="Max"
                   min={0}
-                  placeholder="Any"
                   value={userCountMaxBound}
                   onChange={(e) => setUserCountMaxBound(e.target.value)}
                 />
-              </label>
+              </div>
             </div>
           </div>
-          <div className="dashboard__slider-field">
-            <label className="dashboard__label" htmlFor="min-stars">
-              Minimum star rating (slider):{' '}
-              <strong>{minStarRating.toFixed(1)}</strong> / 5
-            </label>
-            <input
-              id="min-stars"
-              type="range"
-              className="dashboard__range"
-              min={0}
-              max={5}
-              step={0.5}
-              value={minStarRating}
-              onChange={(e) => setMinStarRating(Number(e.target.value))}
-            />
-            <div className="dashboard__range-ticks" aria-hidden="true">
-              <span>0</span>
-              <span>5</span>
-            </div>
+        </section>
+
+        {loading && (
+          <p className="main__status main__status--loading">Loading catalog…</p>
+        )}
+        {error && (
+          <p className="main__status main__status--error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {!loading && !error && stats.loadedTotal < 10 && (
+          <p className="main__status main__status--error" role="alert">
+            Expected at least 10 items from the API; got {stats.loadedTotal}.
+          </p>
+        )}
+
+        <section className="glass glass--table">
+          <div className="table-head">
+            <h2 className="table-head__title">Series data</h2>
+            <p className="table-head__meta">
+              {stats.userCountMin != null && stats.userCountMax != null
+                ? `User count span (visible): ${stats.userCountMin.toLocaleString()} – ${stats.userCountMax.toLocaleString()}`
+                : 'Adjust filters above to explore the list.'}
+            </p>
           </div>
-        </div>
-      </section>
+          <div className="table-scroll">
+            <table className="data-table" id="anime-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th data-table__th--poster">
+                    {' '}
+                  </th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Episodes</th>
+                  <th scope="col">Format</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="data-table__th--num">
+                    Users
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAnime.map((item) => {
+                  const a = item.attributes
+                  const title =
+                    a.canonicalTitle || a.titles?.en || a.titles?.en_jp || 'Untitled'
+                  const poster = a.posterImage?.tiny || a.posterImage?.small
+                  const stars = a.averageRating
+                    ? (Number(a.averageRating) / 20).toFixed(1)
+                    : null
+                  const ep = a.episodeCount
+                  const status = a.status || '—'
+                  const subtype = a.subtype || '—'
+                  const statusPill =
+                    {
+                      finished: 'finished',
+                      current: 'current',
+                      upcoming: 'upcoming',
+                      unreleased: 'unreleased',
+                    }[status] ?? 'default'
 
-      {loading && <p className="dashboard__status">Loading…</p>}
-      {error && (
-        <p className="dashboard__status dashboard__status--error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {!loading && !error && stats.loadedTotal < 10 && (
-        <p className="dashboard__status dashboard__status--error" role="alert">
-          Expected at least 10 items from the API; got {stats.loadedTotal}.
-        </p>
-      )}
-
-      <ul className="row-list" aria-label="Anime list">
-        {filteredAnime.map((item) => {
-          const a = item.attributes
-          const title =
-            a.canonicalTitle || a.titles?.en || a.titles?.en_jp || 'Untitled'
-          const poster = a.posterImage?.tiny || a.posterImage?.small
-          const stars = a.averageRating
-            ? (Number(a.averageRating) / 20).toFixed(1)
-            : null
-          const cats = categoryTitlesForAnime(item, categoriesById)
-          const primaryCategory = cats[0]
-          const moreCats = cats.length > 1 ? ` +${cats.length - 1}` : ''
-
-          return (
-            <li key={item.id} className="row">
-              <div className="row__feature row__feature--media">
-                {poster ? (
-                  <img
-                    className="row__thumb"
-                    src={poster}
-                    alt=""
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="row__thumb row__thumb--placeholder" />
-                )}
-              </div>
-              <div className="row__feature row__feature--main">
-                <h2 className="row__title">{title}</h2>
-                <p className="row__categories">
-                  {primaryCategory ? (
-                    <>
-                      <span className="row__category">{primaryCategory}</span>
-                      {moreCats}
-                    </>
-                  ) : (
-                    <span className="row__muted">No category labels</span>
-                  )}
-                </p>
-              </div>
-              <div className="row__feature row__feature--stats">
-                <p className="row__stat">
-                  <span className="row__stat-label">Users</span>
-                  <span className="row__stat-value">
-                    {typeof a.userCount === 'number'
-                      ? a.userCount.toLocaleString()
-                      : '—'}
-                  </span>
-                </p>
-                <p className="row__stat">
-                  <span className="row__stat-label">Rating</span>
-                  <span className="row__stat-value">
-                    {stars != null ? `${stars} / 5` : '—'}
-                  </span>
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-
-      {!loading && !error && filteredAnime.length === 0 && (
-        <p className="dashboard__empty">
-          No titles match your current filters. Try widening bounds or clearing some
-          filters.
-        </p>
-      )}
+                  return (
+                    <tr key={item.id}>
+                      <td className="data-table__poster">
+                        {poster ? (
+                          <img src={poster} alt="" className="data-table__img" loading="lazy" />
+                        ) : (
+                          <div className="data-table__img data-table__img--empty" />
+                        )}
+                      </td>
+                      <td className="data-table__title">{title}</td>
+                      <td className="data-table__score">
+                        {stars != null ? `${stars} ★` : '—'}
+                      </td>
+                      <td>{ep != null ? ep : '—'}</td>
+                      <td>{subtype}</td>
+                      <td>
+                        <span className={`status-pill status-pill--${statusPill}`}>
+                          {status}
+                        </span>
+                      </td>
+                      <td className="data-table__num">
+                        {typeof a.userCount === 'number'
+                          ? a.userCount.toLocaleString()
+                          : '—'}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          {!loading && !error && filteredAnime.length === 0 && (
+            <p className="table-empty">
+              No rows match — loosen filters or reset to see titles again.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
